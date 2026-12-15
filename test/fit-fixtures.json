@@ -1,0 +1,917 @@
+{
+ "note": "Expected results from evaluatePhotoQuality in the Byte Visions store repo. Regenerate there with: npm run connector:catalog -- --fixtures",
+ "cases": [
+  {
+   "kind": "canvas",
+   "size": "12x9",
+   "width": 4032,
+   "height": 3024,
+   "tier": "ready",
+   "effectivePpi": 336
+  },
+  {
+   "kind": "canvas",
+   "size": "12x9",
+   "width": 6000,
+   "height": 4000,
+   "tier": "ready",
+   "effectivePpi": 444
+  },
+  {
+   "kind": "canvas",
+   "size": "12x9",
+   "width": 3024,
+   "height": 4032,
+   "tier": "enhance",
+   "effectivePpi": 252
+  },
+  {
+   "kind": "canvas",
+   "size": "12x9",
+   "width": 2000,
+   "height": 1500,
+   "tier": "enhance",
+   "effectivePpi": 166
+  },
+  {
+   "kind": "canvas",
+   "size": "12x9",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 888
+  },
+  {
+   "kind": "canvas",
+   "size": "12x9",
+   "width": 1920,
+   "height": 1080,
+   "tier": "soft",
+   "effectivePpi": 120
+  },
+  {
+   "kind": "canvas",
+   "size": "16x12",
+   "width": 4032,
+   "height": 3024,
+   "tier": "enhance",
+   "effectivePpi": 252
+  },
+  {
+   "kind": "canvas",
+   "size": "16x12",
+   "width": 6000,
+   "height": 4000,
+   "tier": "ready",
+   "effectivePpi": 333
+  },
+  {
+   "kind": "canvas",
+   "size": "16x12",
+   "width": 3024,
+   "height": 4032,
+   "tier": "enhance",
+   "effectivePpi": 189
+  },
+  {
+   "kind": "canvas",
+   "size": "16x12",
+   "width": 2000,
+   "height": 1500,
+   "tier": "soft",
+   "effectivePpi": 125
+  },
+  {
+   "kind": "canvas",
+   "size": "16x12",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 666
+  },
+  {
+   "kind": "canvas",
+   "size": "16x12",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 90
+  },
+  {
+   "kind": "canvas",
+   "size": "18x12",
+   "width": 4032,
+   "height": 3024,
+   "tier": "enhance",
+   "effectivePpi": 224
+  },
+  {
+   "kind": "canvas",
+   "size": "18x12",
+   "width": 6000,
+   "height": 4000,
+   "tier": "ready",
+   "effectivePpi": 333
+  },
+  {
+   "kind": "canvas",
+   "size": "18x12",
+   "width": 3024,
+   "height": 4032,
+   "tier": "enhance",
+   "effectivePpi": 168
+  },
+  {
+   "kind": "canvas",
+   "size": "18x12",
+   "width": 2000,
+   "height": 1500,
+   "tier": "soft",
+   "effectivePpi": 111
+  },
+  {
+   "kind": "canvas",
+   "size": "18x12",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 666
+  },
+  {
+   "kind": "canvas",
+   "size": "18x12",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 90
+  },
+  {
+   "kind": "canvas",
+   "size": "24x16",
+   "width": 4032,
+   "height": 3024,
+   "tier": "enhance",
+   "effectivePpi": 168
+  },
+  {
+   "kind": "canvas",
+   "size": "24x16",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 250
+  },
+  {
+   "kind": "canvas",
+   "size": "24x16",
+   "width": 3024,
+   "height": 4032,
+   "tier": "soft",
+   "effectivePpi": 126
+  },
+  {
+   "kind": "canvas",
+   "size": "24x16",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 83
+  },
+  {
+   "kind": "canvas",
+   "size": "24x16",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 500
+  },
+  {
+   "kind": "canvas",
+   "size": "24x16",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 67
+  },
+  {
+   "kind": "canvas",
+   "size": "24x18",
+   "width": 4032,
+   "height": 3024,
+   "tier": "enhance",
+   "effectivePpi": 168
+  },
+  {
+   "kind": "canvas",
+   "size": "24x18",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 222
+  },
+  {
+   "kind": "canvas",
+   "size": "24x18",
+   "width": 3024,
+   "height": 4032,
+   "tier": "soft",
+   "effectivePpi": 126
+  },
+  {
+   "kind": "canvas",
+   "size": "24x18",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 83
+  },
+  {
+   "kind": "canvas",
+   "size": "24x18",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 444
+  },
+  {
+   "kind": "canvas",
+   "size": "24x18",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 60
+  },
+  {
+   "kind": "canvas",
+   "size": "30x15",
+   "width": 4032,
+   "height": 3024,
+   "tier": "soft",
+   "effectivePpi": 134
+  },
+  {
+   "kind": "canvas",
+   "size": "30x15",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 200
+  },
+  {
+   "kind": "canvas",
+   "size": "30x15",
+   "width": 3024,
+   "height": 4032,
+   "tier": "soft",
+   "effectivePpi": 100
+  },
+  {
+   "kind": "canvas",
+   "size": "30x15",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 66
+  },
+  {
+   "kind": "canvas",
+   "size": "30x15",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 400
+  },
+  {
+   "kind": "canvas",
+   "size": "30x15",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 64
+  },
+  {
+   "kind": "canvas",
+   "size": "30x20",
+   "width": 4032,
+   "height": 3024,
+   "tier": "soft",
+   "effectivePpi": 134
+  },
+  {
+   "kind": "canvas",
+   "size": "30x20",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 200
+  },
+  {
+   "kind": "canvas",
+   "size": "30x20",
+   "width": 3024,
+   "height": 4032,
+   "tier": "soft",
+   "effectivePpi": 100
+  },
+  {
+   "kind": "canvas",
+   "size": "30x20",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 66
+  },
+  {
+   "kind": "canvas",
+   "size": "30x20",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 400
+  },
+  {
+   "kind": "canvas",
+   "size": "30x20",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 54
+  },
+  {
+   "kind": "canvas",
+   "size": "36x24",
+   "width": 4032,
+   "height": 3024,
+   "tier": "soft",
+   "effectivePpi": 112
+  },
+  {
+   "kind": "canvas",
+   "size": "36x24",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 166
+  },
+  {
+   "kind": "canvas",
+   "size": "36x24",
+   "width": 3024,
+   "height": 4032,
+   "tier": "blocked",
+   "effectivePpi": 84
+  },
+  {
+   "kind": "canvas",
+   "size": "36x24",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 55
+  },
+  {
+   "kind": "canvas",
+   "size": "36x24",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 333
+  },
+  {
+   "kind": "canvas",
+   "size": "36x24",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 45
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-12x16",
+   "width": 4032,
+   "height": 3024,
+   "tier": "soft",
+   "effectivePpi": 103
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-12x16",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 153
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-12x16",
+   "width": 3024,
+   "height": 4032,
+   "tier": "blocked",
+   "effectivePpi": 77
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-12x16",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 51
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-12x16",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 307
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-12x16",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 49
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-16x24",
+   "width": 4032,
+   "height": 3024,
+   "tier": "blocked",
+   "effectivePpi": 79
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-16x24",
+   "width": 6000,
+   "height": 4000,
+   "tier": "soft",
+   "effectivePpi": 117
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-16x24",
+   "width": 3024,
+   "height": 4032,
+   "tier": "blocked",
+   "effectivePpi": 59
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-16x24",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 39
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-16x24",
+   "width": 12000,
+   "height": 8000,
+   "tier": "enhance",
+   "effectivePpi": 235
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-16x24",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 37
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-20x30",
+   "width": 4032,
+   "height": 3024,
+   "tier": "blocked",
+   "effectivePpi": 64
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-20x30",
+   "width": 6000,
+   "height": 4000,
+   "tier": "blocked",
+   "effectivePpi": 95
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-20x30",
+   "width": 3024,
+   "height": 4032,
+   "tier": "blocked",
+   "effectivePpi": 48
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-20x30",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 31
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-20x30",
+   "width": 12000,
+   "height": 8000,
+   "tier": "enhance",
+   "effectivePpi": 190
+  },
+  {
+   "kind": "canvas-set",
+   "size": "set3-20x30",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 30
+  },
+  {
+   "kind": "rolled-print",
+   "size": "40x30cm",
+   "width": 4032,
+   "height": 3024,
+   "tier": "enhance",
+   "effectivePpi": 256
+  },
+  {
+   "kind": "rolled-print",
+   "size": "40x30cm",
+   "width": 6000,
+   "height": 4000,
+   "tier": "ready",
+   "effectivePpi": 338
+  },
+  {
+   "kind": "rolled-print",
+   "size": "40x30cm",
+   "width": 3024,
+   "height": 4032,
+   "tier": "enhance",
+   "effectivePpi": 192
+  },
+  {
+   "kind": "rolled-print",
+   "size": "40x30cm",
+   "width": 2000,
+   "height": 1500,
+   "tier": "soft",
+   "effectivePpi": 127
+  },
+  {
+   "kind": "rolled-print",
+   "size": "40x30cm",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 677
+  },
+  {
+   "kind": "rolled-print",
+   "size": "40x30cm",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 91
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a3",
+   "width": 4032,
+   "height": 3024,
+   "tier": "enhance",
+   "effectivePpi": 243
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a3",
+   "width": 6000,
+   "height": 4000,
+   "tier": "ready",
+   "effectivePpi": 342
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a3",
+   "width": 3024,
+   "height": 4032,
+   "tier": "enhance",
+   "effectivePpi": 182
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a3",
+   "width": 2000,
+   "height": 1500,
+   "tier": "soft",
+   "effectivePpi": 120
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a3",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 684
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a3",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 92
+  },
+  {
+   "kind": "rolled-print",
+   "size": "50x40cm",
+   "width": 4032,
+   "height": 3024,
+   "tier": "enhance",
+   "effectivePpi": 192
+  },
+  {
+   "kind": "rolled-print",
+   "size": "50x40cm",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 254
+  },
+  {
+   "kind": "rolled-print",
+   "size": "50x40cm",
+   "width": 3024,
+   "height": 4032,
+   "tier": "enhance",
+   "effectivePpi": 153
+  },
+  {
+   "kind": "rolled-print",
+   "size": "50x40cm",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 95
+  },
+  {
+   "kind": "rolled-print",
+   "size": "50x40cm",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 508
+  },
+  {
+   "kind": "rolled-print",
+   "size": "50x40cm",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 68
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a2",
+   "width": 4032,
+   "height": 3024,
+   "tier": "enhance",
+   "effectivePpi": 172
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a2",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 241
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a2",
+   "width": 3024,
+   "height": 4032,
+   "tier": "soft",
+   "effectivePpi": 129
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a2",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 85
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a2",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 483
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a2",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 65
+  },
+  {
+   "kind": "rolled-print",
+   "size": "70x50cm",
+   "width": 4032,
+   "height": 3024,
+   "tier": "soft",
+   "effectivePpi": 146
+  },
+  {
+   "kind": "rolled-print",
+   "size": "70x50cm",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 203
+  },
+  {
+   "kind": "rolled-print",
+   "size": "70x50cm",
+   "width": 3024,
+   "height": 4032,
+   "tier": "soft",
+   "effectivePpi": 109
+  },
+  {
+   "kind": "rolled-print",
+   "size": "70x50cm",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 72
+  },
+  {
+   "kind": "rolled-print",
+   "size": "70x50cm",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 406
+  },
+  {
+   "kind": "rolled-print",
+   "size": "70x50cm",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 54
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a1",
+   "width": 4032,
+   "height": 3024,
+   "tier": "soft",
+   "effectivePpi": 121
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a1",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 171
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a1",
+   "width": 3024,
+   "height": 4032,
+   "tier": "blocked",
+   "effectivePpi": 91
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a1",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 60
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a1",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 342
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a1",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 46
+  },
+  {
+   "kind": "rolled-print",
+   "size": "90x60cm",
+   "width": 4032,
+   "height": 3024,
+   "tier": "soft",
+   "effectivePpi": 113
+  },
+  {
+   "kind": "rolled-print",
+   "size": "90x60cm",
+   "width": 6000,
+   "height": 4000,
+   "tier": "enhance",
+   "effectivePpi": 169
+  },
+  {
+   "kind": "rolled-print",
+   "size": "90x60cm",
+   "width": 3024,
+   "height": 4032,
+   "tier": "blocked",
+   "effectivePpi": 85
+  },
+  {
+   "kind": "rolled-print",
+   "size": "90x60cm",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 56
+  },
+  {
+   "kind": "rolled-print",
+   "size": "90x60cm",
+   "width": 12000,
+   "height": 8000,
+   "tier": "ready",
+   "effectivePpi": 338
+  },
+  {
+   "kind": "rolled-print",
+   "size": "90x60cm",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 45
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a0",
+   "width": 4032,
+   "height": 3024,
+   "tier": "blocked",
+   "effectivePpi": 86
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a0",
+   "width": 6000,
+   "height": 4000,
+   "tier": "soft",
+   "effectivePpi": 120
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a0",
+   "width": 3024,
+   "height": 4032,
+   "tier": "blocked",
+   "effectivePpi": 64
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a0",
+   "width": 2000,
+   "height": 1500,
+   "tier": "blocked",
+   "effectivePpi": 42
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a0",
+   "width": 12000,
+   "height": 8000,
+   "tier": "enhance",
+   "effectivePpi": 241
+  },
+  {
+   "kind": "rolled-print",
+   "size": "a0",
+   "width": 1920,
+   "height": 1080,
+   "tier": "blocked",
+   "effectivePpi": 32
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "storeUrl": "https://bytevisions-store.com.au",
+  "currency": "AUD",
+  "quality": {
+    "targetPpi": 300,
+    "enhancePpi": 150,
+    "minimumPpi": 100,
+    "minimumSourceEdgePx": 1200
+  },
+  "photoProducts": [
+    {
+      "kind": "canvas",
+      "handle": "your-photo-on-canvas",
+      "title": "Your Photo on Canvas",
+      "panels": 1,
+      "sizes": [
+        {
+          "key": "12x9",
+          "label": "12 × 9 in",
+          "orientation": "horizontal",
+          "printWidthPx": 3600,
+          "printHeightPx": 2700
+        },
+        {
+          "key": "16x12",
+          "label": "16 × 12 in",
+          "orientation": "horizontal",
+          "printWidthPx": 4800,
+          "printHeightPx": 3600
+        },
+        {
+          "key": "18x12",
+          "label": "18 × 12 in",
+          "orientation": "horizontal",
+          "printWidthPx": 5400,
+          "printHeightPx": 3600
+        },
+        {
+          "key": "24x16",
+          "label": "24 × 16 in",
+          "orientation": "horizontal",
+          "printWidthPx": 7200,
+          "printHeightPx": 4800
+        },
+        {
+          "key": "24x18",
+          "label": "24 × 18 in",
+          "orientation": "horizontal",
+          "printWidthPx": 7200,
+          "printHeightPx": 5400
+        },
+        {
+          "key": "30x15",
+          "label": "30 × 15 in",
+          "orientation": "horizontal",
+          "printWidthPx": 9000,
+          "printHeightPx": 4500
+        },
+        {
+          "key": "30x20",
+          "label": "30 × 20 in",
+          "orientation": "horizontal",
+          "printWidthPx": 9000,
+          "printHeightPx": 6000
+        },
+        {
+          "key": "36x24",
+          "label": "36 × 24 in",
+          "orientation": "horizontal",
+          "printWidthPx": 10800,
+          "printHeightPx": 7200
+        }
+      ]
+    },
+    {
+      "kind": "canvas-set",
+      "handle": "your-photo-as-a-3-panel-canvas-set",
+      "title": "Your Photo as a 3-Panel Canvas Set",
+      "panels": 3,
+      "sizes": [
+        {
+          "key": "set3-12x16",
+          "label": "3 × (12 × 16 in)",
+          "orientation": "vertical",
+          "printWidthPx": 11700,
+          "printHeightPx": 4800
+        },
+        {
+          "key": "set3-16x24",
+          "label": "3 × (16 × 24 in)",
+          "orientation": "vertical",
+          "printWidthPx": 15300,
+          "printHeightPx": 7200
+        },
+        {
+          "key": "set3-20x30",
+          "label": "3 × (20 × 30 in)",
+          "orientation": "vertical",
+          "printWidthPx": 18900,
+          "printHeightPx": 9000
+        }
+      ]
+    },
+    {
+      "kind": "rolled-print",
+      "handle": "your-photo-as-a-rolled-print",
+      "title": "Your Photo as a Rolled Print",
+      "panels": 1,
+      "sizes": [
+        {
+          "key": "40x30cm",
+          "label": "40 × 30 cm",
+          "orientation": "horizontal",
+          "printWidthPx": 4724,
+          "printHeightPx": 3543
+        },
+        {
+          "key": "a3",
+          "label": "A3 · 42 × 29.7 cm",
+          "orientation": "horizontal",
+          "printWidthPx": 4961,
+          "printHeightPx": 3508
+        },
+        {
+          "key": "50x40cm",
+          "label": "50 × 40 cm",
+          "orientation": "horizontal",
+          "printWidthPx": 5906,
+          "printHeightPx": 4724
+        },
+        {
+          "key": "a2",
+          "label": "A2 · 59.4 × 42 cm",
+          "orientation": "horizontal",
+          "printWidthPx": 7016,
+          "printHeightPx": 4961
+        },
+        {
+          "key": "70x50cm",
+          "label": "70 × 50 cm",
+          "orientation": "horizontal",
+          "printWidthPx": 8268,
+          "printHeightPx": 5906
+        },
+        {
+          "key": "a1",
+          "label": "A1 · 84.1 × 59.4 cm",
+          "orientation": "horizontal",
+          "printWidthPx": 9933,
+          "printHeightPx": 7016
+        },
+        {
+          "key": "90x60cm",
+          "label": "90 × 60 cm",
+          "orientation": "horizontal",
+          "printWidthPx": 10630,
+          "printHeightPx": 7087
+        },
+        {
+          "key": "a0",
+          "label": "A0 · 118.9 × 84.1 cm",
+          "orientation": "horizontal",
+          "printWidthPx": 14043,
+          "printHeightPx": 9933
+        }
+      ]
+    }
+  ],
+  "editions": [
+    {
+      "id": "edition-01",
+      "label": "Edition 01",
+      "collectionHandle": "edition-01-australia-at-night",
+      "artworks": [
+        {
+          "id": "banksia-embers",
+          "handle": "banksia-embers-canvas-wall-art",
+          "title": "Banksia Embers — Canvas Wall Art"
+        },
+        {
+          "id": "constellations-over-spinifex",
+          "handle": "constellations-over-spinifex-canvas-wall-art",
+          "title": "Constellations Over Spinifex — Canvas Wall Art"
+        },
+        {
+          "id": "creek-under-blue-moon",
+          "handle": "creek-under-blue-moon-canvas-wall-art",
+          "title": "Creek Under Blue Moon — Canvas Wall Art"
+        },
+        {
+          "id": "ghost-gums-blue-hour",
+          "handle": "ghost-gums-at-blue-hour-canvas-wall-art",
+          "title": "Ghost Gums at Blue Hour — Canvas Wall Art"
+        },
+        {
+          "id": "moonrise-through-paperbark",
+          "handle": "moonrise-through-paperbark-canvas-wall-art",
+          "title": "Moonrise Through Paperbark — Canvas Wall Art"
+        },
+        {
+          "id": "rainlight-on-the-range",
+          "handle": "rainlight-on-the-range-canvas-wall-art",
+          "title": "Rainlight on the Range — Canvas Wall Art"
+        }
+      ]
+    },
+    {
+      "id": "edition-02",
+      "label": "Edition 02",
+      "collectionHandle": "coast-by-day-wall-art",
+      "artworks": [
+        {
+          "id": "headland-at-noon",
+          "handle": "headland-at-noon-canvas-wall-art",
+          "title": "Headland at Noon — Canvas Wall Art"
+        },
+        {
+          "id": "early-swim",
+          "handle": "early-swim-canvas-wall-art",
+          "title": "Early Swim — Canvas Wall Art"
+        },
+        {
+          "id": "rock-pool-study",
+          "handle": "rock-pool-study-canvas-wall-art",
+          "title": "Rock Pool Study — Canvas Wall Art"
+        },
+        {
+          "id": "dune-grass-and-salt-wind",
+          "handle": "dune-grass-and-salt-wind-canvas-wall-art",
+          "title": "Dune Grass and Salt Wind — Canvas Wall Art"
+        },
+        {
+          "id": "aerial-shoreline",
+          "handle": "aerial-shoreline-canvas-wall-art",
+          "title": "Aerial Shoreline — Canvas Wall Art"
+        },
+        {
+          "id": "pandanus-shade",
+          "handle": "pandanus-shade-canvas-wall-art",
+          "title": "Pandanus Shade — Canvas Wall Art"
+        }
+      ]
+    },
+    {
+      "id": "edition-abstract",
+      "label": "Abstract",
+      "collectionHandle": "abstract-wall-art",
+      "artworks": [
+        {
+          "id": "stacked-arches",
+          "handle": "stacked-arches-canvas-wall-art",
+          "title": "Stacked Arches — Canvas Wall Art"
+        },
+        {
+          "id": "tall-arch",
+          "handle": "tall-arch-canvas-wall-art",
+          "title": "Tall Arch — Canvas Wall Art"
+        },
+        {
+          "id": "terracotta-cascade",
+          "handle": "terracotta-cascade-canvas-wall-art",
+          "title": "Terracotta Cascade — Canvas Wall Art"
+        },
+        {
+          "id": "caramel-sun",
+          "handle": "caramel-sun-canvas-wall-art",
+          "title": "Caramel Sun — Canvas Wall Art"
+        },
+        {
+          "id": "ribbon-drift",
+          "handle": "ribbon-drift-canvas-wall-art",
+          "title": "Ribbon Drift — Canvas Wall Art"
+        },
+        {
+          "id": "arch-tiles",
+          "handle": "arch-tiles-canvas-wall-art",
+          "title": "Arch Tiles — Canvas Wall Art"
+        },
+        {
+          "id": "mirrored-sun",
+          "handle": "mirrored-sun-canvas-wall-art",
+          "title": "Mirrored Sun — Canvas Wall Art"
+        },
+        {
+          "id": "sprig-and-sun",
+          "handle": "sprig-and-sun-canvas-wall-art",
+          "title": "Sprig and Sun — Canvas Wall Art"
+        }
+      ]
+    }
+  ]
+}

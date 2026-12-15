@@ -1,0 +1,8 @@
+# Agent rules
+
+- Agents may edit the code, run `npm test`, `npm start` and `./deploy.sh` without `--apply` (it only prints what it would do).
+- Never run `./deploy.sh --apply`. Deploying, adding the connector in an assistant, submitting it to a directory,
+  verifying an identity and accepting a platform's terms are the owner's steps.
+- Keep every tool read-only: no cart, checkout, order, customer photo or personal data goes through the connector.
+- This repository is public. Never commit credentials, AWS account ids, Shopify tokens or anything from the
+  private store repository other than `src/catalog.json` and `test/fit-fixtures.json`.

@@ -1,0 +1,114 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Byte Visions AI connector. A stateless MCP server (Lambda, Node.js 22, no dependencies) behind a public
+  Function URL, so Claude, ChatGPT and Grok can check a shopper's photo against the store's print sizes,
+  browse wall art and link to product pages. Read-only: it never creates carts, orders or checkouts.
+  Deployed by deploy.sh.
+
+Parameters:
+  StoreUrl:
+    Type: String
+    Default: https://bytevisions-store.com.au
+    AllowedPattern: '^https://[a-z0-9.-]+$'
+    Description: Public storefront origin the tools read prices from and link to, no trailing slash.
+  CodeBucket:
+    Type: String
+    MinLength: 3
+    Description: S3 bucket holding the function zip (deploy.sh creates and fills it).
+  CodeKey:
+    Type: String
+    MinLength: 1
+    Description: S3 key of the function zip (deploy.sh names it by content hash).
+  ReservedConcurrency:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    Description: >-
+      Most simultaneous invocations, a cost cap for a public endpoint. 0 sets no cap. AWS refuses a cap
+      that leaves the account fewer than 10 unreserved, which new accounts with a limit of 10 hit.
+
+Conditions:
+  HasConcurrencyCap: !Not [!Equals [!Ref ReservedConcurrency, '0']]
+
+Resources:
+  ConnectorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}'
+      RetentionInDays: 30
+
+  ConnectorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: 'sts:AssumeRole'
+      Policies:
+        - PolicyName: ai-connector
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - 'logs:CreateLogStream'
+                  - 'logs:PutLogEvents'
+                Resource: !Sub '${ConnectorLogGroup.Arn}'
+
+  ConnectorFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: ConnectorLogGroup
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Description: Byte Visions AI connector (MCP) for Claude, ChatGPT and Grok
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Handler: index.handler
+      Timeout: 15
+      MemorySize: 256
+      ReservedConcurrentExecutions: !If [HasConcurrencyCap, !Ref ReservedConcurrency, !Ref 'AWS::NoValue']
+      Role: !GetAtt ConnectorRole.Arn
+      Code:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+      Environment:
+        Variables:
+          STORE_URL: !Ref StoreUrl
+      Tags:
+        - Key: project
+          Value: bytevisions-ai-connector
+
+  ConnectorFunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt ConnectorFunction.Arn
+      AuthType: NONE
+
+  # Public Function URLs need both permissions; the second is limited to calls made through the URL.
+  ConnectorUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ConnectorFunction
+      Action: 'lambda:InvokeFunctionUrl'
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+  ConnectorInvokeViaUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ConnectorFunction
+      Action: 'lambda:InvokeFunction'
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  FunctionUrl:
+    Description: The MCP endpoint to add as a connector in Claude, ChatGPT and Grok (see README.md).
+    Value: !GetAtt ConnectorFunctionUrl.FunctionUrl
+  LogGroup:
+    Value: !Ref ConnectorLogGroup

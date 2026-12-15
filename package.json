@@ -1,0 +1,15 @@
+{
+  "name": "bytevisions-ai-connector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Byte Visions wall art connector for Claude, ChatGPT and Grok (MCP over Streamable HTTP)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node local-server.mjs",
+    "test": "node --test",
+    "deploy": "./deploy.sh"
+  }
+}
