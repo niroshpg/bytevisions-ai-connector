@@ -1,0 +1,11 @@
+{
+  "name": "bytevisions-wall-art",
+  "displayName": "Byte Visions Wall Art",
+  "version": "0.1.0",
+  "description": "Turn a photo into canvas wall art: check which print sizes your photo suits, browse Byte Visions' ready-made canvases, see live prices in Australian dollars with delivery included, and get a link to order on the store.",
+  "author": { "name": "Byte Visions", "url": "https://bytevisions-store.com.au" },
+  "homepage": "https://bytevisions-store.com.au",
+  "repository": "https://github.com/niroshpg/bytevisions-ai-connector",
+  "license": "MIT",
+  "keywords": ["wall-art", "canvas", "photo-printing", "home-decor", "australia"]
+}
