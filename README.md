@@ -161,8 +161,8 @@ the plugin's Connectors tab.
 
 Follow https://claude.com/docs/plugins/pre-submission-checklist. Before submitting:
 
-1. Add the listing icon: a square PNG, 512 to 2048 px, at `plugin/.claude-plugin/icon.png`. The directory takes the
-   icon only on the first submission and never changes it afterwards.
+1. Check the listing icon at `plugin/.claude-plugin/icon.png` (the Byte Visions mark, 1024 px square). The directory
+   takes the icon only on the first submission and never changes it afterwards.
 2. Deploy, commit the updated `plugin/.mcp.json`, and publish the privacy wording in `PRIVACY.md` on the store.
 3. In claude.ai/directory/manage choose Submit new > Plugin bundle. Repository `niroshpg/bytevisions-ai-connector`,
    plugin path `plugin`, branch `main`. Select Validate and fix anything marked Blocking.
