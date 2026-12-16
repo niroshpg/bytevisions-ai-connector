@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node local-server.mjs",
     "test": "node --test",
-    "deploy": "./deploy.sh"
+    "deploy": "./deploy.sh",
+    "package:openai": "./package-openai.sh"
   }
 }

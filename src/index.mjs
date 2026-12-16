@@ -13,5 +13,6 @@ const log = (event, fields = {}) => console.log(JSON.stringify({ event, ...field
 export const handler = createMcpHandler({
   catalog,
   randomHex: () => randomBytes(16).toString('hex'),
-  log
+  log,
+  openaiChallenge: process.env.OPENAI_APPS_CHALLENGE || ''
 });

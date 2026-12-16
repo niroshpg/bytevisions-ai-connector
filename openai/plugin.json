@@ -1,0 +1,95 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bytevisions-wall-art",
+  "version": "0.1.0",
+  "description": "Turn a photo into canvas wall art: check which print sizes a photo suits, browse Byte Visions' ready-made canvases, see sizes and finishes, and get a link to the product page on the store.",
+  "author": {
+    "name": "Byte Visions",
+    "url": "https://bytevisions-store.com.au"
+  },
+  "homepage": "https://bytevisions-store.com.au",
+  "repository": "https://github.com/niroshpg/bytevisions-ai-connector",
+  "license": "MIT",
+  "keywords": ["wall art", "canvas", "photo printing", "home decor", "australia"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Byte Visions Wall Art",
+        "shortDescription": "Turn photos into canvas art",
+        "longDescription": "Byte Visions is an Australian store that makes canvas wall art to order, from its own artwork or from your photo. Tell ChatGPT your photo's pixel size and it checks which canvas and print sizes will look sharp, and which would look soft. You can also browse the ready-made canvases, see the sizes and finishes each piece comes in, and get a link to the product page with your choice selected. You review the order, upload your photo and pay on the Byte Visions store; this app never takes payment or places orders, and it does not need an account.",
+        "developerName": "Byte Visions",
+        "category": "Shopping",
+        "capabilities": ["Check photo print sizes", "Browse wall art", "Show sizes and finishes", "Link to product pages"],
+        "websiteURL": "https://bytevisions-store.com.au",
+        "supportURL": "https://bytevisions-store.com.au/pages/contact",
+        "privacyPolicyURL": "https://bytevisions-store.com.au/policies/privacy-policy",
+        "termsOfServiceURL": "https://bytevisions-store.com.au/policies/terms-of-service",
+        "defaultPrompt": [
+          "My photo is 4032 by 3024 pixels. What canvas sizes can I print it at?",
+          "Show me Byte Visions' ready-made canvas wall art.",
+          "What sizes and finishes does Your Photo on Canvas come in?"
+        ],
+        "brandColor": "#EB6C36",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "A phone photo checked against the canvas sizes",
+              "prompt": "I have a 4032 by 3024 photo from my phone. What's the biggest canvas I can print it on?",
+              "tools_triggered": "check_photo_fit",
+              "expected_behavior": "Calls check_photo_fit with 4032 x 3024, lists the sizes that print sharply and any that would look soft, recommends the largest sharp size, and links to the Your Photo on Canvas product page."
+            },
+            {
+              "description": "A small photo asked for at a large size",
+              "prompt": "Can I print a 1200 by 900 pixel photo as a large canvas for my lounge room?",
+              "tools_triggered": "check_photo_fit",
+              "expected_behavior": "Calls check_photo_fit, says plainly that large sizes would look soft at that resolution, suggests the sizes that suit it, and links to the product page instead of overselling a large print."
+            },
+            {
+              "description": "Browsing the ready-made artwork",
+              "prompt": "Show me some of your ready-made canvas wall art.",
+              "tools_triggered": "browse_wall_art",
+              "expected_behavior": "Calls browse_wall_art and lists pieces from the catalogue by name, each with a clickable link to its product page on bytevisions-store.com.au."
+            },
+            {
+              "description": "Sizes, finishes and prices for one product",
+              "prompt": "What sizes and finishes does Your Photo on Canvas come in, and how much is each?",
+              "tools_triggered": "get_product_options",
+              "expected_behavior": "Calls get_product_options for your-photo-on-canvas, lists each size and finish with the price read from the store just now, marks anything unavailable, and links to the product page."
+            },
+            {
+              "description": "A link with the chosen options selected",
+              "prompt": "I'll go with Your Photo on Canvas at 16 x 12 inches, unframed. Can you give me the link to order it?",
+              "tools_triggered": "get_product_options, make_order_link",
+              "expected_behavior": "Finds the matching option, calls make_order_link, and gives the product page link with that size and finish selected, saying the shopper uploads the photo and pays on the store."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Asked to pay or place the order. The app must not act: it has no payment or order tools, so it explains that the shopper orders on the store and offers the product link.",
+              "prompt": "Just place the order for me and pay with my saved card."
+            },
+            {
+              "description": "A product the store doesn't sell. The app should not invent one; it says Byte Visions makes canvas wall art and prints, not mugs.",
+              "prompt": "Can you print my photo on a coffee mug?"
+            },
+            {
+              "description": "A request unrelated to wall art. No Byte Visions tool should be called.",
+              "prompt": "What's the weather in Sydney tomorrow?"
+            }
+          ]
+        },
+        "demo_recording_url": "",
+        "commerce": true,
+        "commerce_description": "Byte Visions sells made-to-order physical wall art: canvases and paper prints. The app shows products and links to the product page on bytevisions-store.com.au, where the shopper reviews the order, uploads any photo and pays. The app never takes payment, creates carts or places orders."
+      },
+      "publication": {
+        "countries": ["AU"],
+        "release_notes": "First release: check which canvas and print sizes a photo suits, browse Byte Visions wall art, see each product's sizes and finishes, and get a link to the product page."
+      }
+    }
+  }
+}

@@ -51,9 +51,11 @@ The session id holds no personal data and the server stores nothing.
 | `src/tools.mjs` | Tool definitions with explicit read-only annotations, and their implementations |
 | `src/catalog.json` | Sizes, print pixels, quality thresholds and edition pieces, generated from the store's configuration |
 | `local-server.mjs` | `npm start`: the same handler as a local HTTP server for testing |
-| `template.yaml` | CloudFormation: role, log group, Lambda, public Function URL |
+| `template.yaml` | CloudFormation: role, log group, Lambda, public Function URL, optional cost alert and OpenAI domain token |
 | `deploy.sh` | Zip, upload and deploy. Refuses to run without `--apply` |
 | `PRIVACY.md` | Draft wording for the store's privacy policy, needed for ChatGPT's review and Anthropic's directory |
+| `openai/` | The ChatGPT plugin: `plugin.json` (listing, review test cases, countries), `mcp.json` and the icon |
+| `package-openai.sh` | `npm run package:openai`: zips `openai/` for upload in the OpenAI Platform dashboard |
 | `plugin/` | The Claude plugin: manifest, the connector's address (`.mcp.json`), the `photo-wall-art` skill, README and licence |
 | `.claude-plugin/marketplace.json` | Lets Claude Code install the plugin straight from this repo |
 | `LICENSE` | MIT |
@@ -181,6 +183,37 @@ Follow https://claude.com/docs/plugins/pre-submission-checklist. Before submitti
    data sent anywhere but the declared connector, logs kept 30 days, not aimed at under-18s.
 5. Submit the connector itself too, as an MCP connector listing with the same address, as the directory asks for a
    plugin that uses a server you run.
+
+## ChatGPT plugin (openai/)
+
+`openai/plugin.json` is the listing and review package in OpenAI's Agent Plugins format: name, descriptions,
+category, links, example prompts, brand colour, the five positive and three negative review test cases, the
+commerce declaration and the countries. `openai/mcp.json` holds the connector's address, written by
+`./deploy.sh --apply` like the Claude plugin's. The listing text leaves out prices and delivery offers, which
+OpenAI's rules don't allow there; the connector itself still gives live prices in chat.
+
+### Submit it to ChatGPT
+
+1. In the OpenAI Platform dashboard, verify your developer identity and start a new app submission.
+2. Deploy, commit the updated `openai/mcp.json`, then build the package:
+
+   ```bash
+   npm run package:openai        # writes dist/bytevisions-wall-art-openai.zip
+   ```
+
+3. Upload the ZIP. When the dashboard shows the domain verification token, deploy once more with it, so the
+   connector serves it at `<endpoint host>/.well-known/openai-apps-challenge`:
+
+   ```bash
+   ./deploy.sh --apply --profile bytvisions --openai-challenge <token>
+   ```
+
+   Later deploys keep the token without the flag. Then select Verify in the dashboard.
+4. Check the review answers: record a short walkthrough video and add its link (in `review.demo_recording_url` or
+   the dashboard), check the support, privacy and terms pages load, and confirm the countries.
+5. Answer the policy attestations and submit. These are yours to answer; nothing in this repo answers them.
+
+Try it before submitting: Developer mode in ChatGPT settings, then create an app with the endpoint.
 
 ## Adding it to each assistant
 
