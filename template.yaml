@@ -25,10 +25,26 @@ Parameters:
     MinValue: 0
     Description: >-
       Most simultaneous invocations, a cost cap for a public endpoint. 0 sets no cap. AWS refuses a cap
-      that leaves the account fewer than 10 unreserved, which new accounts with a limit of 10 hit.
+      that leaves the account fewer than 100 unreserved, so new accounts with a total limit of 10 can't
+      set one. deploy.sh sets 5 and checks the account first.
+  AlertEmail:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    Description: >-
+      Email for the monthly cost alert. Empty sets no alert. Passed at deploy time and never committed,
+      because this repo is public.
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: >-
+      Monthly AWS Lambda spend, in US dollars, that the alert watches. It emails at 80% of actual spend
+      and when the month's forecast passes 100%. It covers all Lambda in the account, not only this one.
 
 Conditions:
   HasConcurrencyCap: !Not [!Equals [!Ref ReservedConcurrency, '0']]
+  HasAlert: !Not [!Equals [!Ref AlertEmail, '']]
 
 Resources:
   ConnectorLogGroup:
@@ -105,6 +121,39 @@ Resources:
       Action: 'lambda:InvokeFunction'
       Principal: '*'
       InvokedViaFunctionUrl: true
+
+  # An alert, not a hard stop: AWS Budgets emails, it doesn't switch anything off. The cap above is the limit.
+  CostAlert:
+    Type: AWS::Budgets::Budget
+    Condition: HasAlert
+    Properties:
+      Budget:
+        BudgetName: !Sub '${AWS::StackName}-lambda-monthly'
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUsd
+          Unit: USD
+        CostFilters:
+          Service:
+            - AWS Lambda
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
 
 Outputs:
   FunctionUrl:

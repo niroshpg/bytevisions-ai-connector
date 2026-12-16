@@ -119,11 +119,22 @@ Anyone with that address can call the connector while the tunnel is open, so clo
 
 ```bash
 npm test
-./deploy.sh --apply --profile <your AWS profile>   # region ap-southeast-2
+./deploy.sh --apply --profile <your AWS profile> --alert-email <your email>   # region ap-southeast-2
 ```
 
-It prints the endpoint, an `https://<id>.lambda-url.ap-southeast-2.on.aws/` address. Add `--cap 5` to limit
-simultaneous invocations; AWS refuses a cap on accounts whose total limit is 10. A custom domain such as
+It prints the endpoint, an `https://<id>.lambda-url.ap-southeast-2.on.aws/` address.
+
+Cost guards, because the endpoint is public with no sign-in:
+
+- **Cap:** at most 5 calls run at once by default (`--cap 10` to change, `--cap 0` for none). AWS keeps 100 of
+  the account's Lambda concurrency free, so new accounts (total limit 10) can't take a cap. The script checks
+  first and deploys without one, with a warning, rather than failing.
+- **Alert:** `--alert-email` adds an AWS Budgets alert on the account's monthly Lambda spend, US$10 by default
+  (`--budget 20` to change). It emails at 80% of actual spend and when the month's forecast passes 100%. AWS
+  sends a confirmation email first. It only alerts; the cap is what limits. The address goes to AWS at deploy
+  time and is never written to this public repo. Later deploys keep it unless you pass a new one.
+
+A custom domain such as
 `ai.bytevisions.com` (CloudFront in front of the Function URL) reads better in directory listings but isn't
 needed to start.
 
