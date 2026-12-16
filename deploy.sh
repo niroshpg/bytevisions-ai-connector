@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Deploys the connector (README.md). Human-run only: agents never pass --apply.
 #
-#   ./deploy.sh --apply [--profile <aws profile>] [--store-url https://bytevisions-store.com.au] [--cap 5] [--stack bytevisions-ai-connector]
-#
+#   ./deploy.sh --apply [--profile <aws profile>] [--alert-email you@example.com] [--budget 10] [--cap 5]
+#                       [--store-url https://bytevisions-store.com.au] [--stack bytevisions-ai-connector]
 # The AWS profile defaults to $AWS_PROFILE, then "default". Region ap-southeast-2 unless $AWS_REGION is set.
+# --cap defaults to 5 simultaneous calls (0 for none). --alert-email adds a monthly Lambda cost alert at
+# --budget US dollars (default 10); it is passed to AWS at deploy time and never written to the repo.
 set -euo pipefail
 
 AWS_BIN="$(command -v aws || echo /usr/local/bin/aws)"
@@ -12,10 +14,12 @@ REGION="${AWS_REGION:-ap-southeast-2}"
 STACK=bytevisions-ai-connector
 APPLY=0
 STORE_URL=''
-CAP=''
+CAP=5
+ALERT_EMAIL=''
+BUDGET=''
 
 usage() {
-  sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [ $# -gt 0 ]; do
@@ -25,6 +29,8 @@ while [ $# -gt 0 ]; do
     --store-url) STORE_URL="${2:?--store-url needs a URL}"; shift ;;
     --cap) CAP="${2:?--cap needs a number}"; shift ;;
     --stack) STACK="${2:?--stack needs a name}"; shift ;;
+    --alert-email) ALERT_EMAIL="${2:?--alert-email needs an address}"; shift ;;
+    --budget) BUDGET="${2:?--budget needs a whole number of US dollars}"; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -41,9 +47,11 @@ With --apply this script would:
   1. check src/catalog.json is valid JSON
   2. zip $HERE/src (index.mjs, mcp.mjs, tools.mjs, catalog.json)
   3. create (if missing) the private bucket bytevisions-ai-connector-artifacts-<account>-$REGION and upload the zip
-  4. aws cloudformation deploy --stack-name $STACK --template-file $HERE/template.yaml
-     (profile $PROFILE, region $REGION; IAM role, log group, Lambda, public Function URL)
-  5. print the endpoint and write it into plugin/.mcp.json, the Claude plugin's connector
+  4. check the account can take a cap of $CAP simultaneous calls (skips the cap with a warning if not)
+  5. aws cloudformation deploy --stack-name $STACK --template-file $HERE/template.yaml
+     (profile $PROFILE, region $REGION; IAM role, log group, Lambda, public Function URL,
+      and a monthly Lambda cost alert if --alert-email is given)
+  6. print the endpoint and write it into plugin/.mcp.json, the Claude plugin's connector
 MSG
   exit 1
 fi
@@ -53,8 +61,18 @@ if [ -n "$STORE_URL" ] && ! [[ "$STORE_URL" =~ ^https://[a-z0-9.-]+$ ]]; then
   exit 2
 fi
 
-if [ -n "$CAP" ] && ! [[ "$CAP" =~ ^[0-9]+$ ]]; then
+if ! [[ "$CAP" =~ ^[0-9]+$ ]]; then
   echo "--cap must be a whole number (0 for no cap)." >&2
+  exit 2
+fi
+
+if [ -n "$ALERT_EMAIL" ] && ! [[ "$ALERT_EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]]; then
+  echo "--alert-email must be an email address." >&2
+  exit 2
+fi
+
+if [ -n "$BUDGET" ] && ! [[ "$BUDGET" =~ ^[1-9][0-9]*$ ]]; then
+  echo "--budget must be a whole number of US dollars, 1 or more." >&2
   exit 2
 fi
 
@@ -81,9 +99,24 @@ fi
 echo "Uploading s3://$CODE_BUCKET/$CODE_KEY"
 aws_ s3 cp "$BUILD/ai-connector.zip" "s3://$CODE_BUCKET/$CODE_KEY" --only-show-errors
 
-PARAMS=("CodeBucket=$CODE_BUCKET" "CodeKey=$CODE_KEY")
+# AWS keeps at least 100 of the account's concurrency unreserved, so new accounts (total limit 10) can't
+# take a cap. Check first rather than fail the stack. The stack's own cap counts as unreserved again here.
+if [ "$CAP" != 0 ]; then
+  UNRESERVED="$(aws_ lambda get-account-settings --query 'AccountLimit.UnreservedConcurrentExecutions' --output text)"
+  CURRENT="$(aws_ lambda get-function-concurrency --function-name "$STACK" --query 'ReservedConcurrentExecutions' --output text 2>/dev/null || true)"
+  [[ "$CURRENT" =~ ^[0-9]+$ ]] && UNRESERVED=$((UNRESERVED + CURRENT))
+  if [ $((UNRESERVED - CAP)) -lt 100 ]; then
+    echo "WARNING: this account's Lambda limit is too low for a cap ($UNRESERVED unreserved; AWS keeps 100 free)."
+    echo "         Deploying with no cap. Ask AWS Support to raise the Lambda concurrency limit, then deploy again."
+    CAP=0
+  fi
+fi
+
+PARAMS=("CodeBucket=$CODE_BUCKET" "CodeKey=$CODE_KEY" "ReservedConcurrency=$CAP")
+# Left out, CloudFormation keeps the alert email from the last deploy, so a redeploy doesn't drop the alert.
+[ -n "$ALERT_EMAIL" ] && PARAMS+=("AlertEmail=$ALERT_EMAIL")
 [ -n "$STORE_URL" ] && PARAMS+=("StoreUrl=$STORE_URL")
-[ -n "$CAP" ] && PARAMS+=("ReservedConcurrency=$CAP")
+[ -n "$BUDGET" ] && PARAMS+=("MonthlyBudgetUsd=$BUDGET")
 echo "Deploying stack $STACK ($PROFILE, $REGION)"
 aws_ cloudformation deploy \
   --stack-name "$STACK" \
@@ -107,3 +140,9 @@ echo
 echo "MCP endpoint: $ENDPOINT"
 echo "plugin/.mcp.json now points at it. Commit and push that file, and raise the version in plugin/.claude-plugin/plugin.json."
 echo "Add it as a connector in Claude, ChatGPT and Grok: README.md, 'Adding it to each assistant'."
+echo "Cap: $CAP simultaneous calls (0 means none)."
+if [ -n "$ALERT_EMAIL" ]; then
+  echo "Cost alert: AWS Budgets emails $ALERT_EMAIL; it's an alert, it doesn't switch anything off."
+else
+  echo "No --alert-email given: an alert from an earlier deploy stays as it was; none is added on a first deploy."
+fi
