@@ -1,8 +1,9 @@
 # Byte Visions Wall Art
 
 Turn a photo into canvas wall art, or find ready-made canvas art, by asking Claude. Byte Visions is an Australian
-online store that prints canvases, 3-panel canvas sets and rolled prints made to order, with delivery within
-Australia included in the price.
+online store that prints canvases, 3-panel canvas sets and rolled prints made to order. It sells to Australia, the
+United States and Canada, in each country's own currency, with delivery within the country included in the price.
+Rolled prints are sold in Australia only.
 
 ## Install
 
@@ -27,7 +28,8 @@ The plugin has one skill, `photo-wall-art`, and one connector, `bytevisions`, wi
 - **What the connector receives:** a photo's width and height in pixels (never the photo), search words, and the
   product, size and finish chosen. No name, email, address, payment details or the rest of the conversation.
 - **Where it goes:** the Byte Visions connector, which runs on Amazon Web Services in Sydney. To answer price
-  questions, the connector reads public product data from bytevisions-store.com.au.
+  questions, the connector reads public product data from the store's site for your country (bytevisions-store.com.au,
+  store.bytevisions.com or ca.bytevisions.com).
 - **What is kept:** a technical log of which tool ran, which assistant called it and whether it worked, for 30 days.
   No pixel sizes, search words or personal information are stored.
 - **Links:** product links carry tags naming the assistant (for example `utm_source=claude`) so Byte Visions can

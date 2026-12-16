@@ -1,5 +1,5 @@
 // The connector's tools. Everything here is read-only: the tools read catalog.json (built from the
-// repository configs) and the storefront's public Ajax endpoints, and the most they return is a link to
+// repository configs), markets.json (the store's Shopify markets) and the storefront's public Ajax endpoints, and the most they return is a link to
 // a product page. Nothing creates a cart, an order or a checkout, and no tool accepts a photo, a name
 // or an address.
 
@@ -22,6 +22,36 @@ export function evaluateFit({ width, height }, { printWidthPx, printHeightPx }, 
       : effectivePpi >= quality.minimumPpi ? 'soft'
         : 'blocked';
   return { tier, effectivePpi };
+}
+
+// --------------------------------------------------------------------------------------------------
+// Markets. Each Shopify market has its own storefront address and currency (markets.json); prices read
+// from that address come back in that currency. US and Canada sell canvases only, not rolled prints.
+// A catalog without markets (the tests' bare catalog.json) is one Australian market.
+// --------------------------------------------------------------------------------------------------
+
+function marketTable(catalog) {
+  return catalog.markets?.markets || { AU: { name: 'Australia', storeUrl: catalog.storeUrl, currency: catalog.currency, photoKinds: [...PRODUCT_KINDS] } };
+}
+
+export function marketCountries(catalog) {
+  return Object.keys(marketTable(catalog));
+}
+
+function resolveMarket(catalog, args) {
+  const table = marketTable(catalog);
+  const fallback = catalog.markets?.defaultCountry || Object.keys(table)[0];
+  const raw = optionalString(args, 'country', { max: 2 }).toUpperCase() || fallback;
+  const market = table[raw];
+  if (!market) {
+    const names = Object.values(table).map((item) => item.name);
+    throw new ToolInputError(`Byte Visions sells to ${names.join(', ').replace(/, ([^,]*)$/, ' and $1')} only. country must be one of ${Object.keys(table).join(', ')}.`);
+  }
+  return { country: raw, ...market };
+}
+
+function marketPhotoProducts(catalog, market) {
+  return catalog.photoProducts.filter((product) => market.photoKinds.includes(product.kind));
 }
 
 /** UTM-tagged absolute URL on the store. `source` is the assistant (claude, chatgpt, grok, ...). */
@@ -70,9 +100,9 @@ function optionalString(args, key, { max = 200 } = {}) {
   return value.trim();
 }
 
-function allProductHandles(catalog) {
+function allProductHandles(catalog, market) {
   return new Set([
-    ...catalog.photoProducts.map((product) => product.handle),
+    ...marketPhotoProducts(catalog, market).map((product) => product.handle),
     ...catalog.editions.flatMap((edition) => edition.artworks.map((artwork) => artwork.handle))
   ]);
 }
@@ -87,17 +117,20 @@ function catalogTitle(catalog, handle) {
   return 'Byte Visions product page';
 }
 
-function requireStoreHandle(catalog, args) {
+function requireStoreHandle(catalog, args, market) {
   const handle = optionalString(args, 'handle', { max: 121 });
-  if (!HANDLE.test(handle) || !allProductHandles(catalog).has(handle)) {
+  if (HANDLE.test(handle) && !allProductHandles(catalog, market).has(handle) && allProductHandles(catalog, { photoKinds: PRODUCT_KINDS }).has(handle)) {
+    throw new ToolInputError(`${catalogTitle(catalog, handle)} isn't sold in ${market.name}. Offer the canvas or the 3-panel canvas set instead.`);
+  }
+  if (!HANDLE.test(handle) || !allProductHandles(catalog, market).has(handle)) {
     throw new ToolInputError('handle must be one of the Byte Visions product handles returned by browse_wall_art or check_photo_fit.');
   }
   return handle;
 }
 
-/** GET /products/<handle>.js on the storefront. Prices are in cents of the store currency. */
-async function fetchProduct(catalog, handle, fetchImpl) {
-  const response = await fetchImpl(new URL(`/products/${handle}.js`, catalog.storeUrl), {
+/** GET /products/<handle>.js on the market's storefront. Prices are in cents of that market's currency. */
+async function fetchProduct(market, handle, fetchImpl) {
+  const response = await fetchImpl(new URL(`/products/${handle}.js`, market.storeUrl), {
     headers: { accept: 'application/json' },
     signal: AbortSignal.timeout(8000)
   });
@@ -137,7 +170,8 @@ export const TOOL_DEFINITIONS = Object.freeze([
       properties: {
         width_px: { type: 'integer', minimum: 1, maximum: 100000, description: 'Photo width in pixels, after rotation.' },
         height_px: { type: 'integer', minimum: 1, maximum: 100000, description: 'Photo height in pixels, after rotation.' },
-        product: { type: 'string', enum: [...PRODUCT_KINDS, 'all'], default: 'all', description: 'canvas (single landscape canvas), canvas-set (three portrait panels side by side), rolled-print (paper), or all.' }
+        product: { type: 'string', enum: [...PRODUCT_KINDS, 'all'], default: 'all', description: 'canvas (single landscape canvas), canvas-set (three portrait panels side by side), rolled-print (paper, Australia only), or all.' },
+        country: { type: 'string', enum: ['AU', 'US', 'CA'], description: 'Shopper\'s country: AU (Australia, default), US or CA. Sets the store address, currency and which products are offered.' }
       },
       required: ['width_px', 'height_px'],
       additionalProperties: false
@@ -152,7 +186,8 @@ export const TOOL_DEFINITIONS = Object.freeze([
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', maxLength: 100, description: 'Words to match against titles and collection names. Leave out to list everything.' }
+        query: { type: 'string', maxLength: 100, description: 'Words to match against titles and collection names. Leave out to list everything.' },
+        country: { type: 'string', enum: ['AU', 'US', 'CA'], description: 'Shopper\'s country: AU (Australia, default), US or CA. Sets the store address, currency and which products are offered.' }
       },
       additionalProperties: false
     },
@@ -162,11 +197,13 @@ export const TOOL_DEFINITIONS = Object.freeze([
     name: 'get_product_options',
     title: 'Get sizes, finishes and prices',
     description: 'Returns the live sizes, finishes, prices and availability of one Byte Visions product, read from the store. '
-      + 'Prices are in Australian dollars and include delivery within Australia. Each option comes with a link to the product page with it selected.',
+      + 'Prices are in the shopper\'s currency (AUD, USD or CAD, set by country) and include delivery within that country. '
+      + 'Each option comes with a link to the product page with it selected.',
     inputSchema: {
       type: 'object',
       properties: {
-        handle: { type: 'string', maxLength: 121, description: 'Product handle from browse_wall_art or check_photo_fit.' }
+        handle: { type: 'string', maxLength: 121, description: 'Product handle from browse_wall_art or check_photo_fit.' },
+        country: { type: 'string', enum: ['AU', 'US', 'CA'], description: 'Shopper\'s country: AU (Australia, default), US or CA. Sets the store address, currency and which products are offered.' }
       },
       required: ['handle'],
       additionalProperties: false
@@ -182,7 +219,8 @@ export const TOOL_DEFINITIONS = Object.freeze([
       type: 'object',
       properties: {
         handle: { type: 'string', maxLength: 121, description: 'Product handle.' },
-        variant_id: { type: 'integer', minimum: 1, description: 'Variant id from get_product_options. Leave out to link the product page with no option chosen.' }
+        variant_id: { type: 'integer', minimum: 1, description: 'Variant id from get_product_options, called with the same country. Leave out to link the product page with no option chosen.' },
+        country: { type: 'string', enum: ['AU', 'US', 'CA'], description: 'Shopper\'s country: AU (Australia, default), US or CA. Sets the store address, currency and which products are offered.' }
       },
       required: ['handle'],
       additionalProperties: false
@@ -200,9 +238,13 @@ function checkPhotoFit(catalog, args, context) {
   const height = requireInteger(args, 'height_px', { min: 1, max: 100000 });
   const kind = optionalString(args, 'product') || 'all';
   if (kind !== 'all' && !PRODUCT_KINDS.includes(kind)) throw new ToolInputError(`product must be one of ${[...PRODUCT_KINDS, 'all'].join(', ')}.`);
+  const market = resolveMarket(catalog, args);
+  if (kind !== 'all' && !market.photoKinds.includes(kind)) {
+    throw new ToolInputError(`${kind} isn't sold in ${market.name}. Use one of: ${market.photoKinds.join(', ')}.`);
+  }
 
   const shortEdgeOk = Math.min(width, height) >= catalog.quality.minimumSourceEdgePx;
-  const products = catalog.photoProducts
+  const products = marketPhotoProducts(catalog, market)
     .filter((product) => kind === 'all' || product.kind === kind)
     .map((product) => {
       const sizes = product.sizes.map((size) => {
@@ -214,7 +256,7 @@ function checkPhotoFit(catalog, args, context) {
         kind: product.kind,
         title: product.title,
         handle: product.handle,
-        url: storeLink(catalog, `/products/${product.handle}`, { source: context.source }),
+        url: storeLink(market, `/products/${product.handle}`, { source: context.source }),
         largestSharpSize: largest(['ready']),
         largestGoodSize: largest(['ready', 'enhance']),
         sizes
@@ -235,17 +277,18 @@ function checkPhotoFit(catalog, args, context) {
   if (products.some((product) => product.largestGoodSize)) {
     lines.push('Give the shopper the product link above for the size you suggest, so they can upload the photo and order. Call get_product_options for prices.');
   }
-  return textResult(lines.join('\n'), { width, height, products });
+  return textResult(lines.join('\n'), { width, height, country: market.country, products });
 }
 
 function browseWallArt(catalog, args, context) {
+  const market = resolveMarket(catalog, args);
   const query = optionalString(args, 'query', { max: 100 }).toLowerCase();
   const words = query.split(/\s+/).filter(Boolean);
   const pieces = catalog.editions.flatMap((edition) => edition.artworks.map((artwork) => ({
     title: artwork.title,
     handle: artwork.handle,
     collection: edition.label,
-    url: storeLink(catalog, `/products/${artwork.handle}`, { source: context.source })
+    url: storeLink(market, `/products/${artwork.handle}`, { source: context.source })
   })));
   const matches = words.length
     ? pieces.filter((piece) => {
@@ -253,38 +296,40 @@ function browseWallArt(catalog, args, context) {
       return words.every((word) => haystack.includes(word));
     })
     : pieces;
-  const photo = catalog.photoProducts.map((product) => ({
+  const photo = marketPhotoProducts(catalog, market).map((product) => ({
     title: product.title,
     handle: product.handle,
-    url: storeLink(catalog, `/products/${product.handle}`, { source: context.source })
+    url: storeLink(market, `/products/${product.handle}`, { source: context.source })
   }));
   const text = matches.length
     ? `${matches.length} piece${matches.length === 1 ? '' : 's'}:\n${matches.map((piece) => `- ${mdLink(piece.title, piece.url)} (${piece.collection})`).join('\n')}`
     : `No ready-made piece matches "${query}". Byte Visions can also print the shopper's own photo: ${photo.map((item) => mdLink(item.title, item.url)).join(', ')}.`;
-  return textResult(text, { query, pieces: matches, ownPhotoProducts: photo });
+  return textResult(text, { query, country: market.country, pieces: matches, ownPhotoProducts: photo });
 }
 
 async function getProductOptions(catalog, args, context) {
-  const handle = requireStoreHandle(catalog, args);
-  const product = await fetchProduct(catalog, handle, context.fetch);
+  const market = resolveMarket(catalog, args);
+  const handle = requireStoreHandle(catalog, args, market);
+  const product = await fetchProduct(market, handle, context.fetch);
   const variants = summariseVariants(product);
   const isPhotoProduct = catalog.photoProducts.some((item) => item.handle === handle);
-  const url = storeLink(catalog, `/products/${handle}`, { source: context.source });
+  const url = storeLink(market, `/products/${handle}`, { source: context.source });
   const withLinks = variants.map((variant) => ({
     ...variant,
-    url: storeLink(catalog, `/products/${handle}`, { source: context.source, params: { variant: variant.id } })
+    url: storeLink(market, `/products/${handle}`, { source: context.source, params: { variant: variant.id } })
   }));
-  const lines = [`${mdLink(product.title, url)}, prices in ${catalog.currency} including delivery within Australia:`];
+  const lines = [`${mdLink(product.title, url)}, prices in ${market.currency} including delivery within ${market.name}:`];
   for (const variant of withLinks) {
-    lines.push(`- ${mdLink(variant.title, variant.url)}: ${money(variant.priceCents, catalog.currency)}${variant.available ? '' : ' (unavailable)'} [variant_id ${variant.id}]`);
+    lines.push(`- ${mdLink(variant.title, variant.url)}: ${money(variant.priceCents, market.currency)}${variant.available ? '' : ' (unavailable)'} [variant_id ${variant.id}]`);
   }
   lines.push('Each option links to the product page with that option selected.');
   if (isPhotoProduct) lines.push('The shopper uploads their photo on the product page, where the same size check runs again.');
   return textResult(lines.join('\n'), {
     handle,
     title: product.title,
-    currency: catalog.currency,
-    deliveryIncludedIn: 'AU',
+    country: market.country,
+    currency: market.currency,
+    deliveryIncludedIn: market.country,
     isPhotoProduct,
     url,
     variants: withLinks
@@ -292,23 +337,24 @@ async function getProductOptions(catalog, args, context) {
 }
 
 async function makeOrderLink(catalog, args, context) {
-  const handle = requireStoreHandle(catalog, args);
+  const market = resolveMarket(catalog, args);
+  const handle = requireStoreHandle(catalog, args, market);
   const variantId = args?.variant_id;
   let variant = null;
   if (variantId !== undefined) {
     if (!Number.isInteger(variantId) || variantId < 1) throw new ToolInputError('variant_id must be a positive whole number.');
-    const product = await fetchProduct(catalog, handle, context.fetch);
+    const product = await fetchProduct(market, handle, context.fetch);
     variant = summariseVariants(product).find((item) => item.id === variantId);
     if (!variant) throw new ToolInputError(`variant_id ${variantId} is not a variant of ${handle}. Call get_product_options first.`);
   }
-  const url = storeLink(catalog, `/products/${handle}`, { source: context.source, params: { variant: variant?.id } });
+  const url = storeLink(market, `/products/${handle}`, { source: context.source, params: { variant: variant?.id } });
   const isPhotoProduct = catalog.photoProducts.some((item) => item.handle === handle);
   const text = [
     `Order link: ${mdLink(catalogTitle(catalog, handle), url)}`,
-    variant ? `Selected: ${variant.title}, ${money(variant.priceCents, catalog.currency)}${variant.available ? '' : ' (currently unavailable)'}.` : 'No size or finish is selected yet.',
+    variant ? `Selected: ${variant.title}, ${money(variant.priceCents, market.currency)}${variant.available ? '' : ' (currently unavailable)'}.` : 'No size or finish is selected yet.',
     isPhotoProduct ? 'The shopper uploads their photo on that page, then checks out on the store.' : 'The shopper checks out on the store.'
   ].join('\n');
-  return textResult(text, { url, handle, variant, isPhotoProduct });
+  return textResult(text, { url, handle, country: market.country, variant, isPhotoProduct });
 }
 
 const IMPLEMENTATIONS = {

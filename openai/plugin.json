@@ -10,7 +10,13 @@
   "homepage": "https://bytevisions-store.com.au",
   "repository": "https://github.com/niroshpg/bytevisions-ai-connector",
   "license": "MIT",
-  "keywords": ["wall art", "canvas", "photo printing", "home decor", "australia"],
+  "keywords": [
+    "wall art",
+    "canvas",
+    "photo printing",
+    "home decor",
+    "australia"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -19,7 +25,12 @@
         "longDescription": "Byte Visions is an Australian store that makes canvas wall art to order, from its own artwork or from your photo. Tell ChatGPT your photo's pixel size and it checks which canvas and print sizes will look sharp, and which would look soft. You can also browse the ready-made canvases, see the sizes and finishes each piece comes in, and get a link to the product page with your choice selected. You review the order, upload your photo and pay on the Byte Visions store; this app never takes payment or places orders, and it does not need an account.",
         "developerName": "Byte Visions",
         "category": "Shopping",
-        "capabilities": ["Check photo print sizes", "Browse wall art", "Show sizes and finishes", "Link to product pages"],
+        "capabilities": [
+          "Check photo print sizes",
+          "Browse wall art",
+          "Show sizes and finishes",
+          "Link to product pages"
+        ],
         "websiteURL": "https://bytevisions-store.com.au",
         "supportURL": "https://bytevisions-store.com.au/pages/contact",
         "privacyPolicyURL": "https://bytevisions-store.com.au/policies/privacy-policy",
@@ -55,10 +66,10 @@
               "expected_behavior": "Calls browse_wall_art and lists pieces from the catalogue by name, each with a clickable link to its product page on bytevisions-store.com.au."
             },
             {
-              "description": "Sizes, finishes and prices for one product",
-              "prompt": "What sizes and finishes does Your Photo on Canvas come in, and how much is each?",
+              "description": "Prices for a shopper in the United States",
+              "prompt": "I live in the US. What sizes and finishes does Your Photo on Canvas come in, and how much is each?",
               "tools_triggered": "get_product_options",
-              "expected_behavior": "Calls get_product_options for your-photo-on-canvas, lists each size and finish with the price read from the store just now, marks anything unavailable, and links to the product page."
+              "expected_behavior": "Calls get_product_options for your-photo-on-canvas with country US, lists each size and finish with its US dollar price read from the store just now, says delivery within the United States is included, and links to the product page on store.bytevisions.com."
             },
             {
               "description": "A link with the chosen options selected",
@@ -87,7 +98,11 @@
         "commerce_description": "Byte Visions sells made-to-order physical wall art: canvases and paper prints. The app shows products and links to the product page on bytevisions-store.com.au, where the shopper reviews the order, uploads any photo and pays. The app never takes payment, creates carts or places orders."
       },
       "publication": {
-        "countries": ["AU", "US", "CA"],
+        "countries": [
+          "AU",
+          "US",
+          "CA"
+        ],
         "release_notes": "First release: check which canvas and print sizes a photo suits, browse Byte Visions wall art, see each product's sizes and finishes, and get a link to the product page."
       }
     }

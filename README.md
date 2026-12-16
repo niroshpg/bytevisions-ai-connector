@@ -20,7 +20,7 @@ checkout, and no tool accepts a photo, a name or an address.
 |---|---|---|
 | `check_photo_fit` | From a photo's width and height in pixels, gives each size of Your Photo on Canvas, the 3-panel set and the rolled print a tier (sharp, enhanced, soft, too small) | `catalog.json` |
 | `browse_wall_art` | Lists the ready-made pieces of every edition, filtered by words such as "beach" or "abstract" | `catalog.json` |
-| `get_product_options` | Live sizes, finishes, prices (AUD, delivery in Australia included) and availability of one product | `GET /products/<handle>.js` |
+| `get_product_options` | Live sizes, finishes, prices (in the shopper's currency, delivery in their country included) and availability of one product | `GET /products/<handle>.js` on the shopper's storefront |
 | `make_order_link` | Product page link with the chosen variant selected and UTM tags | `GET /products/<handle>.js` |
 
 A typical chat: the shopper shares a photo and says it's for the living room. The assistant reads the
@@ -31,6 +31,12 @@ uploads the photo on the product page, where the same check runs again, and pays
 `check_photo_fit` uses the same formula as the store's product page, with the thresholds and print pixels copied
 into `src/catalog.json`. `test/fit-fixtures.json` holds the product page's own results for a set of photos, and a
 test fails if the connector disagrees.
+
+Every tool takes an optional `country` (AU, US or CA; Australia when left out). It picks the store's Shopify market
+from `src/markets.json`: the storefront address the prices are read from and the links point to
+(bytevisions-store.com.au, store.bytevisions.com, ca.bytevisions.com), so prices come back in AUD, USD or CAD.
+The US and Canada catalogues are canvas only, so the rolled print is offered in Australia alone. Keep
+`markets.json` in step when a market's domain or catalogue changes in Shopify.
 
 Tools only accept handles of Byte Visions products, so the connector can't be used to fetch anything else.
 
@@ -49,6 +55,7 @@ The session id holds no personal data and the server stores nothing.
 | `src/index.mjs` | Lambda entry (`index.handler`): loads `catalog.json`, applies `STORE_URL`, logs one JSON line per event |
 | `src/mcp.mjs` | Streamable HTTP transport (stateless JSON, no SSE), JSON-RPC, protocol negotiation, session ids |
 | `src/tools.mjs` | Tool definitions with explicit read-only annotations, and their implementations |
+| `src/markets.json` | The store's three Shopify markets: each country's storefront address, currency and which photo products it sells |
 | `src/catalog.json` | Sizes, print pixels, quality thresholds and edition pieces, generated from the store's configuration |
 | `local-server.mjs` | `npm start`: the same handler as a local HTTP server for testing |
 | `template.yaml` | CloudFormation: role, log group, Lambda, public Function URL, optional cost alert and OpenAI domain token |

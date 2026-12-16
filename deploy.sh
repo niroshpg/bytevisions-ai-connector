@@ -48,8 +48,8 @@ if [ "$APPLY" != 1 ]; then
 Refusing to deploy without --apply. Nothing was sent to AWS.
 
 With --apply this script would:
-  1. check src/catalog.json is valid JSON
-  2. zip $HERE/src (index.mjs, mcp.mjs, tools.mjs, catalog.json)
+  1. check src/catalog.json and src/markets.json are valid JSON
+  2. zip $HERE/src (index.mjs, mcp.mjs, tools.mjs, catalog.json, markets.json)
   3. create (if missing) the private bucket bytevisions-ai-connector-artifacts-<account>-$REGION and upload the zip
   4. check the account can take a cap of $CAP simultaneous calls (skips the cap with a warning if not)
   5. aws cloudformation deploy --stack-name $STACK --template-file $HERE/template.yaml
@@ -89,11 +89,11 @@ fi
 command -v zip >/dev/null || { echo "zip is required" >&2; exit 1; }
 aws_() { "$AWS_BIN" --profile "$PROFILE" --region "$REGION" "$@"; }
 
-node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" "$HERE/src/catalog.json"
+node -e "for (const f of process.argv.slice(1)) JSON.parse(require('fs').readFileSync(f,'utf8'))" "$HERE/src/catalog.json" "$HERE/src/markets.json"
 
 BUILD="$(mktemp -d)"
 trap 'rm -rf "$BUILD"' EXIT
-(cd "$HERE/src" && zip -q -X "$BUILD/ai-connector.zip" index.mjs mcp.mjs tools.mjs catalog.json)
+(cd "$HERE/src" && zip -q -X "$BUILD/ai-connector.zip" index.mjs mcp.mjs tools.mjs catalog.json markets.json)
 HASH="$(shasum -a 256 "$BUILD/ai-connector.zip" | cut -c1-16)"
 CODE_KEY="ai-connector/$HASH.zip"
 

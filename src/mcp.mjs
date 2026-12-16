@@ -9,7 +9,9 @@ export const SERVER_INFO = Object.freeze({ name: 'bytevisions', title: 'Byte Vis
 export const MAX_BODY_BYTES = 64 * 1024;
 
 const INSTRUCTIONS = 'Byte Visions is an Australian online store selling made-to-order canvas wall art: ready-made pieces, '
-  + 'and canvases or paper prints of the shopper\'s own photo. Prices are in Australian dollars and include delivery within Australia. '
+  + 'and canvases or paper prints of the shopper\'s own photo. It sells to Australia, the United States and Canada. '
+  + 'Pass the shopper\'s country (AU, US or CA) to every tool when you know it; it sets the store address, the currency and what is offered. '
+  + 'Prices include delivery within that country. Paper prints are sold in Australia only. '
   + 'For someone\'s own photo, read its pixel size and call check_photo_fit before suggesting a size. '
   + 'Whenever you suggest a product, size or finish, include its product page link from the tool result as a clickable link. '
   + 'Never only name the store or its website, and never type a store address yourself: use the links the tools return. '
