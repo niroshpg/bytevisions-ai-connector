@@ -1,0 +1,12 @@
+{
+  "name": "bytevisions",
+  "owner": { "name": "Byte Visions", "url": "https://bytevisions-store.com.au" },
+  "metadata": { "description": "Byte Visions wall art plugin for Claude" },
+  "plugins": [
+    {
+      "name": "bytevisions-wall-art",
+      "source": "./plugin",
+      "description": "Turn a photo into canvas wall art and order it from Byte Visions."
+    }
+  ]
+}

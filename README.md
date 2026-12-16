@@ -54,7 +54,10 @@ The session id holds no personal data and the server stores nothing.
 | `template.yaml` | CloudFormation: role, log group, Lambda, public Function URL |
 | `deploy.sh` | Zip, upload and deploy. Refuses to run without `--apply` |
 | `PRIVACY.md` | Draft wording for the store's privacy policy, needed for ChatGPT's review and Anthropic's directory |
-| `test/` | `npm test`: protocol, tools and the photo check against `fit-fixtures.json`. No network or AWS needed |
+| `plugin/` | The Claude plugin: manifest, the connector's address (`.mcp.json`), the `photo-wall-art` skill, README and licence |
+| `.claude-plugin/marketplace.json` | Lets Claude Code install the plugin straight from this repo |
+| `LICENSE` | MIT |
+| `test/` | `npm test`: protocol, tools, the photo check against `fit-fixtures.json`, and the plugin's directory rules. No network or AWS needed |
 
 ## Run it on your computer
 
@@ -130,6 +133,43 @@ Check it answers before adding it anywhere:
 curl -s -X POST "$URL" -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
+
+## Claude plugin (plugin/)
+
+The plugin pairs the connector with a skill, `photo-wall-art`, that tells Claude how to go from "can I print this
+photo?" to a size, a price and a product link. People add it from Customize > Plugins on claude.ai and use it in
+chat, Cowork and Claude Code.
+
+`plugin/.mcp.json` holds the connector's address. It is empty until the first deploy; `./deploy.sh --apply` writes
+the endpoint in, and you commit that change. Raise `version` in `plugin/.claude-plugin/plugin.json` with every
+release.
+
+### Test it
+
+```bash
+claude plugin validate ./plugin                 # format and structure
+npm start                                       # local connector, in another terminal
+claude mcp add --transport http bytevisions-local http://localhost:8787/mcp
+claude --plugin-dir ./plugin                    # Claude Code with the skill loaded
+```
+
+Ask "My photo is 4032 by 3024, what canvas can I print?". After deploying, zip the `plugin` folder and upload it in
+claude.ai under Customize > Plugins > Add > Upload plugin to try it in chat and Cowork; connect the connector from
+the plugin's Connectors tab.
+
+### Submit it to the Claude directory
+
+Follow https://claude.com/docs/plugins/pre-submission-checklist. Before submitting:
+
+1. Check the listing icon at `plugin/.claude-plugin/icon.png` (the Byte Visions mark, 1024 px square). The directory
+   takes the icon only on the first submission and never changes it afterwards.
+2. Deploy, commit the updated `plugin/.mcp.json`, and publish the privacy wording in `PRIVACY.md` on the store.
+3. In claude.ai/directory/manage choose Submit new > Plugin bundle. Repository `niroshpg/bytevisions-ai-connector`,
+   plugin path `plugin`, branch `main`. Select Validate and fix anything marked Blocking.
+4. Answer the data handling questions from `plugin/README.md`'s Data section: no personal data read or stored, no
+   data sent anywhere but the declared connector, logs kept 30 days, not aimed at under-18s.
+5. Submit the connector itself too, as an MCP connector listing with the same address, as the directory asks for a
+   plugin that uses a server you run.
 
 ## Adding it to each assistant
 

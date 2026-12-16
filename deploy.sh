@@ -43,7 +43,7 @@ With --apply this script would:
   3. create (if missing) the private bucket bytevisions-ai-connector-artifacts-<account>-$REGION and upload the zip
   4. aws cloudformation deploy --stack-name $STACK --template-file $HERE/template.yaml
      (profile $PROFILE, region $REGION; IAM role, log group, Lambda, public Function URL)
-  5. print the Function URL to add as a connector in Claude, ChatGPT and Grok
+  5. print the endpoint and write it into plugin/.mcp.json, the Claude plugin's connector
 MSG
   exit 1
 fi
@@ -94,6 +94,16 @@ aws_ cloudformation deploy \
   --parameter-overrides "${PARAMS[@]}"
 
 URL="$(aws_ cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='FunctionUrl'].OutputValue" --output text)"
+ENDPOINT="${URL%/}/mcp"
+# Point the plugin's connector at this endpoint (plugin/.mcp.json); commit the change to release it.
+node -e '
+const fs = require("fs");
+const [file, url] = process.argv.slice(1);
+const config = JSON.parse(fs.readFileSync(file, "utf8"));
+config.mcpServers.bytevisions.url = url;
+fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
+' "$HERE/plugin/.mcp.json" "$ENDPOINT"
 echo
-echo "MCP endpoint: $URL"
+echo "MCP endpoint: $ENDPOINT"
+echo "plugin/.mcp.json now points at it. Commit and push that file, and raise the version in plugin/.claude-plugin/plugin.json."
 echo "Add it as a connector in Claude, ChatGPT and Grok: README.md, 'Adding it to each assistant'."

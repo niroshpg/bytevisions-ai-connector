@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bytevisions": {
+      "type": "http",
+      "url": ""
+    }
+  }
+}
