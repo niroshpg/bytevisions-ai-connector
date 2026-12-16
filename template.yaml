@@ -41,6 +41,13 @@ Parameters:
     Description: >-
       Monthly AWS Lambda spend, in US dollars, that the alert watches. It emails at 80% of actual spend
       and when the month's forecast passes 100%. It covers all Lambda in the account, not only this one.
+  OpenAiChallengeToken:
+    Type: String
+    Default: ''
+    AllowedPattern: '^[!-~]{0,512}$'
+    Description: >-
+      Domain verification token from the OpenAI Platform. The function serves it as plain text at
+      /.well-known/openai-apps-challenge. Empty serves nothing there.
 
 Conditions:
   HasConcurrencyCap: !Not [!Equals [!Ref ReservedConcurrency, '0']]
@@ -95,6 +102,7 @@ Resources:
       Environment:
         Variables:
           STORE_URL: !Ref StoreUrl
+          OPENAI_APPS_CHALLENGE: !Ref OpenAiChallengeToken
       Tags:
         - Key: project
           Value: bytevisions-ai-connector

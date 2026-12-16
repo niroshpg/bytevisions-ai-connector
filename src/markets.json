@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "defaultCountry": "AU",
+  "markets": {
+    "AU": {
+      "name": "Australia",
+      "storeUrl": "https://bytevisions-store.com.au",
+      "currency": "AUD",
+      "photoKinds": ["canvas", "canvas-set", "rolled-print"]
+    },
+    "US": {
+      "name": "the United States",
+      "storeUrl": "https://store.bytevisions.com",
+      "currency": "USD",
+      "photoKinds": ["canvas", "canvas-set"]
+    },
+    "CA": {
+      "name": "Canada",
+      "storeUrl": "https://ca.bytevisions.com",
+      "currency": "CAD",
+      "photoKinds": ["canvas", "canvas-set"]
+    }
+  }
+}
