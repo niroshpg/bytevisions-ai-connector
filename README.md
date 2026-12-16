@@ -205,7 +205,7 @@ OpenAI's rules don't allow there; the connector itself still gives live prices i
 2. Deploy, commit the updated `openai/mcp.json`, then build the package:
 
    ```bash
-   npm run package:openai        # writes dist/bytevisions-wall-art-openai.zip
+   npm run package:openai        # writes dist/bytevisions-openai.zip
    ```
 
 3. Upload the ZIP. When the dashboard shows the domain verification token, deploy once more with it, so the
