@@ -9,7 +9,9 @@ export const SERVER_INFO = Object.freeze({ name: 'bytevisions', title: 'Byte Vis
 export const MAX_BODY_BYTES = 64 * 1024;
 
 const INSTRUCTIONS = 'Byte Visions is an Australian online store selling made-to-order canvas wall art: ready-made pieces, '
-  + 'and canvases or paper prints of the shopper\'s own photo. Prices are in Australian dollars and include delivery within Australia. '
+  + 'and canvases or paper prints of the shopper\'s own photo. It sells to Australia, the United States and Canada. '
+  + 'Pass the shopper\'s country (AU, US or CA) to every tool when you know it; it sets the store address, the currency and what is offered. '
+  + 'Prices include delivery within that country. Paper prints are sold in Australia only. '
   + 'For someone\'s own photo, read its pixel size and call check_photo_fit before suggesting a size. '
   + 'Whenever you suggest a product, size or finish, include its product page link from the tool result as a clickable link. '
   + 'Never only name the store or its website, and never type a store address yourself: use the links the tools return. '
@@ -82,9 +84,19 @@ function readBody(event) {
  * Builds the Lambda handler. Everything external is injected so tests run without AWS or network.
  * @param {{ catalog: object, fetch?: Function, randomHex?: () => string, log?: Function }} deps
  */
-export function createMcpHandler({ catalog, fetch: fetchImpl = globalThis.fetch, randomHex, log = () => {} }) {
+// OpenAI's domain check: GET <MCP host>/.well-known/openai-apps-challenge must return the token from the
+// OpenAI Platform as plain text. The token is set at deploy time (OPENAI_APPS_CHALLENGE); unset, the path is a 404.
+export const OPENAI_CHALLENGE_PATH = '/.well-known/openai-apps-challenge';
+const CHALLENGE_TOKEN = /^[!-~]{1,512}$/; // printable ASCII, no spaces
+
+function requestPath(event) {
+  return event?.rawPath || event?.requestContext?.http?.path?.split('?')[0] || event?.path || '/';
+}
+
+export function createMcpHandler({ catalog, fetch: fetchImpl = globalThis.fetch, randomHex, log = () => {}, openaiChallenge = '' }) {
   if (!catalog?.storeUrl) throw new Error('createMcpHandler needs the connector catalog');
   if (typeof randomHex !== 'function') throw new Error('createMcpHandler needs randomHex');
+  const challenge = CHALLENGE_TOKEN.test(openaiChallenge) ? openaiChallenge : '';
 
   async function handleMessage(message, event) {
     const { id, method, params } = message;
@@ -128,6 +140,10 @@ export function createMcpHandler({ catalog, fetch: fetchImpl = globalThis.fetch,
 
   return async function handler(event) {
     const method = event?.requestContext?.http?.method || event?.httpMethod || 'GET';
+    if (requestPath(event) === OPENAI_CHALLENGE_PATH && (method === 'GET' || method === 'HEAD')) {
+      if (!challenge) return { statusCode: 404, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Not found' };
+      return { statusCode: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }, body: method === 'HEAD' ? '' : challenge };
+    }
     if (method === 'OPTIONS') return { statusCode: 204, headers: { allow: 'POST, OPTIONS' }, body: '' };
     if (method !== 'POST') return respond(405, rpcError(null, INVALID_REQUEST, 'Use POST for MCP requests.'), { allow: 'POST, OPTIONS' });
 

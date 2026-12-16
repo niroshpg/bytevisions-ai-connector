@@ -3,9 +3,11 @@
 #
 #   ./deploy.sh --apply [--profile <aws profile>] [--alert-email you@example.com] [--budget 10] [--cap 5]
 #                       [--store-url https://bytevisions-store.com.au] [--stack bytevisions-ai-connector]
+#                       [--openai-challenge <token from the OpenAI Platform>]
 # The AWS profile defaults to $AWS_PROFILE, then "default". Region ap-southeast-2 unless $AWS_REGION is set.
 # --cap defaults to 5 simultaneous calls (0 for none). --alert-email adds a monthly Lambda cost alert at
 # --budget US dollars (default 10); it is passed to AWS at deploy time and never written to the repo.
+# --openai-challenge serves OpenAI's domain check token at /.well-known/openai-apps-challenge; kept on redeploy.
 set -euo pipefail
 
 AWS_BIN="$(command -v aws || echo /usr/local/bin/aws)"
@@ -17,9 +19,10 @@ STORE_URL=''
 CAP=5
 ALERT_EMAIL=''
 BUDGET=''
+OPENAI_CHALLENGE=''
 
 usage() {
-  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [ $# -gt 0 ]; do
@@ -31,6 +34,7 @@ while [ $# -gt 0 ]; do
     --stack) STACK="${2:?--stack needs a name}"; shift ;;
     --alert-email) ALERT_EMAIL="${2:?--alert-email needs an address}"; shift ;;
     --budget) BUDGET="${2:?--budget needs a whole number of US dollars}"; shift ;;
+    --openai-challenge) OPENAI_CHALLENGE="${2:?--openai-challenge needs the token}"; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -44,14 +48,14 @@ if [ "$APPLY" != 1 ]; then
 Refusing to deploy without --apply. Nothing was sent to AWS.
 
 With --apply this script would:
-  1. check src/catalog.json is valid JSON
-  2. zip $HERE/src (index.mjs, mcp.mjs, tools.mjs, catalog.json)
+  1. check src/catalog.json and src/markets.json are valid JSON
+  2. zip $HERE/src (index.mjs, mcp.mjs, tools.mjs, catalog.json, markets.json)
   3. create (if missing) the private bucket bytevisions-ai-connector-artifacts-<account>-$REGION and upload the zip
   4. check the account can take a cap of $CAP simultaneous calls (skips the cap with a warning if not)
   5. aws cloudformation deploy --stack-name $STACK --template-file $HERE/template.yaml
      (profile $PROFILE, region $REGION; IAM role, log group, Lambda, public Function URL,
       and a monthly Lambda cost alert if --alert-email is given)
-  6. print the endpoint and write it into plugin/.mcp.json, the Claude plugin's connector
+  6. print the endpoint and write it into plugin/.mcp.json (Claude plugin) and openai/mcp.json (ChatGPT plugin)
 MSG
   exit 1
 fi
@@ -76,15 +80,20 @@ if [ -n "$BUDGET" ] && ! [[ "$BUDGET" =~ ^[1-9][0-9]*$ ]]; then
   exit 2
 fi
 
+if [ -n "$OPENAI_CHALLENGE" ] && ! LC_ALL=C bash -c '[[ "$1" =~ ^[!-~]{1,512}$ ]]' _ "$OPENAI_CHALLENGE"; then
+  echo "--openai-challenge must be the token exactly as the OpenAI Platform shows it (no spaces)." >&2
+  exit 2
+fi
+
 [ -x "$AWS_BIN" ] || { echo "AWS CLI not found at $AWS_BIN" >&2; exit 1; }
 command -v zip >/dev/null || { echo "zip is required" >&2; exit 1; }
 aws_() { "$AWS_BIN" --profile "$PROFILE" --region "$REGION" "$@"; }
 
-node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" "$HERE/src/catalog.json"
+node -e "for (const f of process.argv.slice(1)) JSON.parse(require('fs').readFileSync(f,'utf8'))" "$HERE/src/catalog.json" "$HERE/src/markets.json"
 
 BUILD="$(mktemp -d)"
 trap 'rm -rf "$BUILD"' EXIT
-(cd "$HERE/src" && zip -q -X "$BUILD/ai-connector.zip" index.mjs mcp.mjs tools.mjs catalog.json)
+(cd "$HERE/src" && zip -q -X "$BUILD/ai-connector.zip" index.mjs mcp.mjs tools.mjs catalog.json markets.json)
 HASH="$(shasum -a 256 "$BUILD/ai-connector.zip" | cut -c1-16)"
 CODE_KEY="ai-connector/$HASH.zip"
 
@@ -117,6 +126,8 @@ PARAMS=("CodeBucket=$CODE_BUCKET" "CodeKey=$CODE_KEY" "ReservedConcurrency=$CAP"
 [ -n "$ALERT_EMAIL" ] && PARAMS+=("AlertEmail=$ALERT_EMAIL")
 [ -n "$STORE_URL" ] && PARAMS+=("StoreUrl=$STORE_URL")
 [ -n "$BUDGET" ] && PARAMS+=("MonthlyBudgetUsd=$BUDGET")
+# Left out, CloudFormation keeps the token from the last deploy.
+[ -n "$OPENAI_CHALLENGE" ] && PARAMS+=("OpenAiChallengeToken=$OPENAI_CHALLENGE")
 echo "Deploying stack $STACK ($PROFILE, $REGION)"
 aws_ cloudformation deploy \
   --stack-name "$STACK" \
@@ -128,17 +139,20 @@ aws_ cloudformation deploy \
 
 URL="$(aws_ cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='FunctionUrl'].OutputValue" --output text)"
 ENDPOINT="${URL%/}/mcp"
-# Point the plugin's connector at this endpoint (plugin/.mcp.json); commit the change to release it.
+# Point both plugins' connector at this endpoint; commit the changes to release them.
 node -e '
 const fs = require("fs");
-const [file, url] = process.argv.slice(1);
-const config = JSON.parse(fs.readFileSync(file, "utf8"));
-config.mcpServers.bytevisions.url = url;
-fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
-' "$HERE/plugin/.mcp.json" "$ENDPOINT"
+const [url, ...files] = process.argv.slice(1);
+for (const file of files) {
+  const config = JSON.parse(fs.readFileSync(file, "utf8"));
+  config.mcpServers.bytevisions.url = url;
+  fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
+}
+' "$ENDPOINT" "$HERE/plugin/.mcp.json" "$HERE/openai/mcp.json"
 echo
 echo "MCP endpoint: $ENDPOINT"
-echo "plugin/.mcp.json now points at it. Commit and push that file, and raise the version in plugin/.claude-plugin/plugin.json."
+echo "plugin/.mcp.json and openai/mcp.json now point at it. Commit and push both, and raise the plugins' versions."
+echo "Domain check for ChatGPT: ${URL%/}/.well-known/openai-apps-challenge (needs --openai-challenge once)."
 echo "Add it as a connector in Claude, ChatGPT and Grok: README.md, 'Adding it to each assistant'."
 echo "Cap: $CAP simultaneous calls (0 means none)."
 if [ -n "$ALERT_EMAIL" ]; then
