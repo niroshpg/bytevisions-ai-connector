@@ -87,7 +87,7 @@
         "commerce_description": "Byte Visions sells made-to-order physical wall art: canvases and paper prints. The app shows products and links to the product page on bytevisions-store.com.au, where the shopper reviews the order, uploads any photo and pays. The app never takes payment, creates carts or places orders."
       },
       "publication": {
-        "countries": ["AU"],
+        "countries": ["AU", "US", "CA"],
         "release_notes": "First release: check which canvas and print sizes a photo suits, browse Byte Visions wall art, see each product's sizes and finishes, and get a link to the product page."
       }
     }
