@@ -36,4 +36,5 @@ The plugin has one skill, `photo-wall-art`, and one connector, `bytevisions`, wi
 - **Links:** product links carry tags naming the assistant (for example `utm_source=claude`) so Byte Visions can
   count visits from it.
 
-Source code: https://github.com/niroshpg/bytevisions-ai-connector. Privacy policy: https://bytevisions-store.com.au/policies/privacy-policy
+- Source code: [github.com/niroshpg/bytevisions-ai-connector](https://github.com/niroshpg/bytevisions-ai-connector)
+- Privacy policy: [bytevisions-store.com.au/policies/privacy-policy](https://bytevisions-store.com.au/policies/privacy-policy)
