@@ -1,6 +1,6 @@
 {
-  "name": "bytevisions-wall-art",
-  "displayName": "Byte Visions Wall Art",
+  "name": "bytevisions",
+  "displayName": "Byte Visions",
   "version": "0.1.0",
   "description": "Turn a photo into canvas wall art: check which print sizes your photo suits, browse Byte Visions' ready-made canvases, see live prices with delivery included in Australia, the US or Canada, and get a link to order on the store.",
   "author": {

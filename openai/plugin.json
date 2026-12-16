@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "bytevisions-wall-art",
+  "name": "bytevisions",
   "version": "0.1.0",
   "description": "Turn a photo into canvas wall art: check which print sizes a photo suits, browse Byte Visions' ready-made canvases, see sizes and finishes, and get a link to the product page on the store.",
   "author": {
@@ -20,7 +20,7 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Byte Visions Wall Art",
+        "displayName": "Byte Visions",
         "shortDescription": "Turn photos into canvas art",
         "longDescription": "Byte Visions is an Australian store that makes canvas wall art to order, from its own artwork or from your photo. Tell ChatGPT your photo's pixel size and it checks which canvas and print sizes will look sharp, and which would look soft. You can also browse the ready-made canvases, see the sizes and finishes each piece comes in, and get a link to the product page with your choice selected. You review the order, upload your photo and pay on the Byte Visions store; this app never takes payment or places orders, and it does not need an account.",
         "developerName": "Byte Visions",

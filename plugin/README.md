@@ -1,4 +1,4 @@
-# Byte Visions Wall Art
+# Byte Visions
 
 Turn a photo into canvas wall art, or find ready-made canvas art, by asking Claude. Byte Visions is an Australian
 online store that prints canvases, 3-panel canvas sets and rolled prints made to order. It sells to Australia, the
@@ -10,7 +10,8 @@ Rolled prints are sold in Australia only.
 In Claude, add it from Customize > Plugins once it's listed in the directory. In Claude Code:
 
 ```
-/plugin install bytevisions-wall-art --marketplace niroshpg/bytevisions-ai-connector
+/plugin marketplace add niroshpg/bytevisions-ai-connector
+/plugin install bytevisions@bytevisions
 ```
 
 ## Use it

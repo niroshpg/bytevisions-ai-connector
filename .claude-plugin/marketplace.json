@@ -4,7 +4,7 @@
   "metadata": { "description": "Byte Visions wall art plugin for Claude" },
   "plugins": [
     {
-      "name": "bytevisions-wall-art",
+      "name": "bytevisions",
       "source": "./plugin",
       "description": "Turn a photo into canvas wall art and order it from Byte Visions."
     }

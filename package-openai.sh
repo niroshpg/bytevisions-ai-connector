@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the ChatGPT plugin ZIP for upload in the OpenAI Platform dashboard: dist/bytevisions-wall-art-openai.zip,
+# Builds the ChatGPT plugin ZIP for upload in the OpenAI Platform dashboard: dist/bytevisions-openai.zip,
 # with plugin.json and mcp.json at the ZIP root. Needs the endpoint in openai/mcp.json, which deploy.sh writes.
 # Reads and zips local files only; it uploads nothing.
 set -euo pipefail
@@ -23,7 +23,7 @@ if (!review.demo_recording_url) console.warn('Note: review.demo_recording_url is
 NODE
 
 mkdir -p "$HERE/dist"
-OUT="$HERE/dist/bytevisions-wall-art-openai.zip"
+OUT="$HERE/dist/bytevisions-openai.zip"
 rm -f "$OUT"
 (cd "$SRC" && zip -q -X -r "$OUT" plugin.json mcp.json LICENSE assets)
 echo "Built $OUT"

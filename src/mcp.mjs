@@ -5,7 +5,7 @@
 import { TOOL_DEFINITIONS, callTool } from './tools.mjs';
 
 export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(['2025-11-25', '2025-06-18', '2025-03-26']);
-export const SERVER_INFO = Object.freeze({ name: 'bytevisions', title: 'Byte Visions Wall Art', version: '0.1.0' });
+export const SERVER_INFO = Object.freeze({ name: 'bytevisions', title: 'Byte Visions', version: '0.1.0' });
 export const MAX_BODY_BYTES = 64 * 1024;
 
 const INSTRUCTIONS = 'Byte Visions is an Australian online store selling made-to-order canvas wall art: ready-made pieces, '
