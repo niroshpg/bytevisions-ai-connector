@@ -186,7 +186,7 @@ export const TOOL_DEFINITIONS = Object.freeze([
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', maxLength: 100, description: 'Words to match against titles and collection names. Leave out to list everything.' },
+        query: { type: 'string', maxLength: 100, description: 'A few words for the theme or subject, such as beach, night or abstract. Leave out to list everything.' },
         country: { type: 'string', enum: ['AU', 'US', 'CA'], description: 'Shopper\'s country: AU (Australia, default), US or CA. Sets the store address, currency and which products are offered.' }
       },
       additionalProperties: false
@@ -280,22 +280,57 @@ function checkPhotoFit(catalog, args, context) {
   return textResult(lines.join('\n'), { width, height, country: market.country, products });
 }
 
+// Everyday words a shopper uses, mapped to words that appear in the catalogue's titles, edition labels or
+// collection handles. Keep each list to words that only fit that theme.
+const SEARCH_SYNONYMS = Object.freeze({
+  beach: ['coast'], ocean: ['coast'], sea: ['coast'], seaside: ['coast'], shore: ['coast', 'shoreline'],
+  coastal: ['coast'], surf: ['coast'], wave: ['coast'], swim: ['coast', 'swim'],
+  star: ['night', 'constellations'], starry: ['night', 'constellations'], moon: ['night', 'moon'],
+  moonlight: ['night', 'moon'], moonlit: ['night', 'moon'], evening: ['night'],
+  modern: ['abstract'], minimalist: ['abstract'], minimal: ['abstract'], geometric: ['abstract'],
+  australian: ['australia'], landscape: ['australia', 'coast'], nature: ['australia', 'coast']
+});
+
+function searchTerms(word) {
+  const stems = [word];
+  if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) stems.push(word.slice(0, -1));
+  if (word.length > 4 && word.endsWith('es')) stems.push(word.slice(0, -2));
+  return [...new Set(stems.flatMap((stem) => [stem, ...(SEARCH_SYNONYMS[stem] ?? [])]))];
+}
+
+// Words of one or two letters are dropped, and a word matches the start of a word in a piece's title, edition or
+// collection. Each query word counts only if it tells pieces apart: a word that matches every piece ("canvas", "art") or none
+// ("bedroom") is skipped, so the rest of the query still finds something. Pieces matching more words come first.
+function matchPieces(pieces, words) {
+  if (!words.length) return pieces;
+  const hits = pieces.map((piece) => ({ piece, matched: new Set() }));
+  let anyMatched = false;
+  for (const word of words) {
+    const terms = searchTerms(word);
+    const matching = hits.filter(({ piece }) => terms.some((term) => piece.haystack.some((token) => token.startsWith(term))));
+    if (matching.length === 0) continue;
+    anyMatched = true;
+    if (matching.length === hits.length) continue;
+    for (const hit of matching) hit.matched.add(word);
+  }
+  if (!anyMatched) return [];
+  const ranked = hits.filter((hit) => hit.matched.size > 0).sort((a, b) => b.matched.size - a.matched.size);
+  return ranked.length ? ranked.map((hit) => hit.piece) : pieces;
+}
+
 function browseWallArt(catalog, args, context) {
   const market = resolveMarket(catalog, args);
   const query = optionalString(args, 'query', { max: 100 }).toLowerCase();
-  const words = query.split(/\s+/).filter(Boolean);
+  const words = query.split(/[^a-z0-9]+/).filter((word) => word.length > 2);
   const pieces = catalog.editions.flatMap((edition) => edition.artworks.map((artwork) => ({
     title: artwork.title,
     handle: artwork.handle,
     collection: edition.label,
-    url: storeLink(market, `/products/${artwork.handle}`, { source: context.source })
+    url: storeLink(market, `/products/${artwork.handle}`, { source: context.source }),
+    haystack: [artwork.title, edition.label, edition.collectionHandle ?? '', artwork.handle]
+      .join(' ').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
   })));
-  const matches = words.length
-    ? pieces.filter((piece) => {
-      const haystack = `${piece.title} ${piece.collection} ${piece.handle}`.toLowerCase();
-      return words.every((word) => haystack.includes(word));
-    })
-    : pieces;
+  const matches = matchPieces(pieces, words).map(({ haystack, ...piece }) => piece);
   const photo = marketPhotoProducts(catalog, market).map((product) => ({
     title: product.title,
     handle: product.handle,
