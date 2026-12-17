@@ -90,6 +90,12 @@ test('rolled prints are offered in Australia only', async () => {
   assert.equal(kind.isError, true);
 });
 
+test('browse_wall_art finds the coast pieces for a US shopper asking for ocean art', async () => {
+  const result = await run('browse_wall_art', { country: 'US', query: 'ocean' });
+  assert.equal(result.structuredContent.pieces.length, 6);
+  assert.ok(result.structuredContent.pieces.every((piece) => new URL(piece.url).host === 'store.bytevisions.com'));
+});
+
 test('browse_wall_art and make_order_link link to the shopper\'s storefront', async () => {
   const browse = await run('browse_wall_art', { country: 'CA' });
   assert.ok(browse.structuredContent.pieces.every((piece) => new URL(piece.url).host === 'ca.bytevisions.com'));

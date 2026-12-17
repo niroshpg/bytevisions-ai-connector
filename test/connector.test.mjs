@@ -155,6 +155,25 @@ test('browse_wall_art filters by words and tags links with the assistant', async
   assert.match(none.content[0].text, /own photo/);
 });
 
+test('browse_wall_art finds pieces by their collection and by everyday words', async () => {
+  const { handler } = handlerWith();
+  const coast = catalog.editions.find((edition) => edition.collectionHandle.includes('coast')).artworks.map((a) => a.handle).sort();
+  for (const query of ['beach', 'Beaches', 'ocean', 'coastal canvas', 'beach wall art for my bedroom']) {
+    const result = await call(handler, 'browse_wall_art', { query });
+    assert.deepEqual(result.structuredContent.pieces.map((piece) => piece.handle).sort(), coast, query);
+  }
+  const night = await call(handler, 'browse_wall_art', { query: 'starry night' });
+  assert.ok(night.structuredContent.pieces.length > 0);
+  assert.ok(night.structuredContent.pieces.every((piece) => piece.collection === 'Edition 01'));
+  const modern = await call(handler, 'browse_wall_art', { query: 'modern art for a bedroom' });
+  assert.ok(modern.structuredContent.pieces.length > 0);
+  assert.ok(modern.structuredContent.pieces.every((piece) => piece.collection === 'Abstract'));
+  const generic = await call(handler, 'browse_wall_art', { query: 'canvas wall art' });
+  const total = catalog.editions.reduce((sum, edition) => sum + edition.artworks.length, 0);
+  assert.equal(generic.structuredContent.pieces.length, total);
+  assert.equal(generic.structuredContent.pieces[0].haystack, undefined);
+});
+
 test('get_product_options reads live variants and refuses unknown handles without fetching', async () => {
   const { handler, calls } = handlerWith();
   const result = await call(handler, 'get_product_options', { handle: CANVAS });
